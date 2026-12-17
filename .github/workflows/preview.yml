@@ -1,4 +1,30 @@
-- name: Install Blender (4.2 LTS)
+name: Render Still Preview (Blender)
+
+on:
+  workflow_dispatch:
+    inputs:
+      frame:
+        description: "Frame yang ingin dirender untuk still preview"
+        required: false
+        default: "85"
+      resolution_pct:
+        description: "Persentase resolusi render preview"
+        required: false
+        default: "70"
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  still-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender (4.2 LTS)
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends \
@@ -9,3 +35,37 @@
           tar -xf /tmp/blender.tar.xz -C /opt/blender --strip-components=1
           sudo ln -sf /opt/blender/blender /usr/local/bin/blender
           blender --version
+
+      - name: Render Still Preview
+        env:
+          PREVIEW_FRAME: ${{ github.event.inputs.frame || '85' }}
+          PREVIEW_RES_PCT: ${{ github.event.inputs.resolution_pct || '70' }}
+        run: |
+          python3 - <<'PY'
+          import os
+          with open("src/build_and_preview.py", "r", encoding="utf-8") as f:
+              code = f.read()
+
+          frame = int(os.environ["PREVIEW_FRAME"])
+          res_pct = int(os.environ["PREVIEW_RES_PCT"])
+
+          code = code.replace(
+              "scene.render.resolution_percentage = 70 if preview_only else 100",
+              f"scene.render.resolution_percentage = {res_pct} if preview_only else 100"
+          )
+          code = code.replace(
+              "bpy.context.scene.frame_set(85)",
+              f"bpy.context.scene.frame_set({frame})"
+          )
+
+          with open("src/build_and_preview_run.py", "w", encoding="utf-8") as f:
+              f.write(code)
+          PY
+          blender --background --python src/build_and_preview_run.py
+
+      - name: Upload Still Preview Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: still-preview-png
+          path: renders/preview/still_preview.png
+          if-no-files-found: error
