@@ -1,0 +1,48 @@
+name: Unzip Project Archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      zip_name:
+        description: "Nama file ZIP di root repo"
+        required: false
+        default: "pagi-tanpa-hp-project-v3-preview.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP to root (skip .github/workflows)
+        env:
+          ZIP_NAME: ${{ github.event.inputs.zip_name || 'pagi-tanpa-hp-project-v3-preview.zip' }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends unzip
+          mkdir -p _extracted
+          unzip -o "$ZIP_NAME" -d _extracted
+
+          # Pindahkan isi folder pagi-tanpa-hp/ ke root repo (tanpa menimpa .github/workflows)
+          if [ -d "_extracted/pagi-tanpa-hp" ]; then
+            cp -rn _extracted/pagi-tanpa-hp/* . 2>/dev/null || true
+          else
+            cp -rn _extracted/* . 2>/dev/null || true
+          fi
+
+          rm -rf _extracted
+
+      - name: Commit & Push Extracted Files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A -- ':!.github/workflows'
+          if git diff --staged --quiet; then
+            echo "Tidak ada file baru untuk di-commit."
+          else
+            git commit -m "Extract project archive"
+            git push
+          fi
