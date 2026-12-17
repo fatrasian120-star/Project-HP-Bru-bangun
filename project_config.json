@@ -1,0 +1,67 @@
+{
+  "project_name": "pagi-tanpa-hp",
+  "version": "v2",
+  "title": "Kenapa Tangan Kita Sering Meraih HP Saat Baru Bangun Tidur Sebelum Membuka Mata?",
+  "aspect_ratio": "9:16",
+  "resolution": {
+    "width": 720,
+    "height": 1280
+  },
+  "fps": 30,
+  "target_duration_sec": 45,
+  "engine_target": "Blender Cycles (CPU Denoised) - AgX",
+  "character": {
+    "name": "Raka",
+    "age_approx": 24,
+    "head_to_body_ratio": "1:5.8",
+    "humanized_features": [
+      "rahang, hidung, dan telinga bervolume halus",
+      "leher, bahu, dan dada dengan proporsi anatomi ringan",
+      "lengan atas, lengan bawah, telapak tangan, dan 5 jari terpisah untuk gestur meraih HP",
+      "Subsurface Scattering (SSS) kulit hangat kemerahan"
+    ]
+  },
+  "realism_6_pillars": {
+    "1_lighting_and_shadows": {
+      "world": "Nishita Sky (no sun disc) strength 0.32 untuk fill sejuk pagi",
+      "key_light": "Window Area Light 1.2m x 0.8m, Spread 75 deg, 85W, hangat 4100K",
+      "rim_light": "Warm subtle rim behind curtain 18W",
+      "shadows": "Soft area shadows, Cycles OpenImageDenoise"
+    },
+    "2_shading_and_surface_imperfections": {
+      "roughness_variation": "Noise texture Detail 10 -> Map Range (0.55-0.90 kain/kayu, 0.08-0.22 kaca/HP, 0.42-0.68 kulit)",
+      "bump_strength": "0.04 kulit, 0.08-0.12 kain & kayu",
+      "sss": {
+        "weight": 0.25,
+        "scale_meters": 0.008
+      }
+    },
+    "3_modeling_details": {
+      "unit_scale": 1.0,
+      "bevel_width_m": "0.002-0.015",
+      "bevel_segments": 3,
+      "props": [
+        "kasur + bantal + selimut",
+        "meja nakas kayu",
+        "HP layar menyala tipis",
+        "gelas air",
+        "kusen jendela & tirai"
+      ]
+    },
+    "4_camera_and_lens_effects": {
+      "focal_length_mm": 40,
+      "dof_fstop": 3.2,
+      "motion_blur_shutter": 0.5,
+      "camera_curve": "Bezier AUTO easing + subtle handheld breathing noise modifier"
+    },
+    "5_animation_physics": {
+      "anticipation_frames": 8,
+      "follow_through": "lengan bawah, pergelangan tangan, dan jari-jari menyusul dengan jeda frame",
+      "secondary_motion": "napas bahu/dada naik turun pelan"
+    },
+    "6_color_management_and_post": {
+      "color_management": "AgX - Medium High Contrast",
+      "compositor": "Glare (FOG_GLOW, threshold 1.5, mix -0.8) + Color Balance halus"
+    }
+  }
+}
